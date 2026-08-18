@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Fit Pro — Ultimate Fitness Tracker</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js для динамических графиков -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- ВЕРХНЯЯ ПАНЕЛЬ С ПЕРЕКЛЮЧАТЕЛЕМ ЯЗЫКОВ -->
+        <div class="top-bar">
+            <div class="logo">SMART FIT <span>PRO</span></div>
+            <div class="lang-switch">
+                <button class="lang-btn active" data-lang="ru">RU</button>
+                <button class="lang-btn" data-lang="kk">KZ</button>
+                <button class="lang-btn" data-lang="en">EN</button>
+            </div>
+        </div>
+
+        <!-- 1. ОСНОВНОЙ КАЛЬКУЛЯТОР КБЖУ -->
+        <section class="card">
+            <h2 class="card-title" id="t-calc-title">⚡ Расчет параметров</h2>
+            <form id="calc-form">
+                <div class="input-group">
+                    <label id="t-gender-label">Пол</label>
+                    <div class="radio-group">
+                        <label class="radio-btn"><input type="radio" name="gender" value="male" checked> <span id="t-gender-m">Мужской</span></label>
+                        <label class="radio-btn"><input type="radio" name="gender" value="female"> <span id="t-gender-f">Женский</span></label>
+                    </div>
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label id="t-age-label">Возраст</label>
+                        <input type="number" id="age" value="18" min="10" max="100" required>
+                    </div>
+                    <div class="input-group">
+                        <label id="t-height-label">Рост (см)</label>
+                        <input type="number" id="height" value="183" min="100" max="230" required>
+                    </div>
+                    <div class="input-group">
+                        <label id="t-weight-label">Вес (кг)</label>
+                        <input type="number" id="weight" value="76" min="30" max="250" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label id="t-act-label">Активность</label>
+                    <select id="activity">
+                        <option value="1.2" id="t-act-1">Минимальная (сидячая)</option>
+                        <option value="1.375" id="t-act-2">Низкая (1-3 тренировки)</option>
+                        <option value="1.55" selected id="t-act-3">Умеренная (3-5 тренировок)</option>
+                        <option value="1.725" id="t-act-4">Высокая (6-7 тренировок)</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label id="t-goal-label">Цель</label>
+                    <select id="goal">
+                        <option value="cut" id="t-goal-cut">Похудение / Рельеф</option>
+                        <option value="maintain" selected id="t-goal-m">Поддержание формы</option>
+                        <option value="gain" id="t-goal-gain">Набор массы</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn primary-btn" id="t-calc-btn">Рассчитать норму</button>
+            </form>
+
+            <div id="target-summary" class="summary-box hidden">
+                <div class="summary-item"><span id="t-target-kcal">Целевые Калории:</span> <strong id="val-target-kcal">0</strong> ккал</div>
+                <div class="summary-item"><span id="t-target-macros">БЖУ (Белки / Жиры / Углеводы):</span> <strong id="val-target-macros">0 / 0 / 0</strong> г</div>
+            </div>
+        </section>
+
+        <!-- 2. ДНЕВНИК ПИТАНИЯ -->
+        <section class="card">
+            <h2 class="card-title" id="t-plate-title">🥗 Конструктор своего рациона</h2>
+
+            <div class="food-selector">
+                <div class="input-group">
+                    <label id="t-select-food">Выберите продукт</label>
+                    <select id="food-dropdown"></select>
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label id="t-food-weight">Количество (г/шт)</label>
+                        <input type="number" id="food-amount" value="100" min="1">
+                    </div>
+                    <button id="add-food-btn" class="btn primary-btn" style="align-self: flex-end;">+ Добавить</button>
+                </div>
+            </div>
+
+            <!-- Дневник питания -->
+            <div class="diary-box">
+                <h3 id="t-diary-title">📋 Выбранные продукты за день</h3>
+                <div id="diary-list" class="diary-list"></div>
+                <div class="diary-total">
+                    <div><span id="t-total-label">Итого:</span> <strong id="total-kcal">0</strong> ккал</div>
+                    <div class="sub-macros">Б: <span id="total-p">0</span>г | Ж: <span id="total-f">0</span>г | У: <span id="total-c">0</span>г</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. ТРЕКЕР ВОДЫ -->
+        <section class="card">
+            <h2 class="card-title" id="t-water-title">💧 Трекер гидратации</h2>
+            <div class="water-tracker">
+                <div class="water-progress"><span id="water-current">0</span> / <span id="water-target">2500</span> мл</div>
+                <div class="water-buttons">
+                    <button class="water-btn" data-ml="250">+250 мл</button>
+                    <button class="water-btn" data-ml="500">+500 мл</button>
+                    <button id="water-reset" class="btn secondary-btn-sm">Сброс</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. ТАЙМЕР ОТДЫХА НА ТРЕНИРОВКЕ -->
+        <section class="card">
+            <h2 class="card-title" id="t-timer-title">⏱️ Таймер отдыха</h2>
+            <div class="timer-box">
+                <div id="timer-display" class="timer-display">01:00</div>
+                <div class="timer-controls">
+                    <button class="timer-set-btn" data-time="30">30с</button>
+                    <button class="timer-set-btn" data-time="60">60с</button>
+                    <button class="timer-set-btn" data-time="90">90с</button>
+                    <button id="timer-toggle" class="btn primary-btn-sm">Старт</button>
+                    <button id="timer-reset" class="btn secondary-btn-sm">Сброс</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. РАСШИРЕННЫЕ ЗАМЕРЫ ТЕЛА И ГРАФИК -->
+        <section class="card">
+            <h2 class="card-title" id="t-measure-title">📏 Замеры и динамика</h2>
+            <div class="measure-grid">
+                <div class="input-group"><label id="t-m-weight">Вес (кг)</label><input type="number" id="m-weight" placeholder="76" step="0.1"></div>
+                <div class="input-group"><label id="t-m-neck">Шея (см)</label><input type="number" id="m-neck" placeholder="38" step="0.5"></div>
+                <div class="input-group"><label id="t-m-chest">Грудь (см)</label><input type="number" id="m-chest" placeholder="102" step="0.5"></div>
+                <div class="input-group"><label id="t-m-biceps">Бицепс (см)</label><input type="number" id="m-biceps" placeholder="38" step="0.5"></div>
+                <div class="input-group"><label id="t-m-waist">Талия (см)</label><input type="number" id="m-waist" placeholder="78" step="0.5"></div>
+                <div class="input-group"><label id="t-m-hips">Бедра (см)</label><input type="number" id="m-hips" placeholder="95" step="0.5"></div>
+            </div>
+            <button id="save-measures-btn" class="btn secondary-btn">Сохранить замеры</button>
+            
+            <div class="chart-container">
+                <canvas id="progressChart"></canvas>
+            </div>
+        </section>
+
+        <!-- 6. ЕЖЕНЕДЕЛЬНАЯ СВЕРКА И АНАЛИЗ -->
+        <section class="card">
+            <h2 class="card-title" id="t-weekly-title">📊 Еженедельный отчет</h2>
+            <div class="weekly-box">
+                <div class="input-row">
+                    <div class="input-group">
+                        <label id="t-w-prev">Вес на прошлой неделе (кг)</label>
+                        <input type="number" id="w-weight-prev" placeholder="76.5" step="0.1">
+                    </div>
+                    <div class="input-group">
+                        <label id="t-w-curr">Текущий вес (кг)</label>
+                        <input type="number" id="w-weight-curr" placeholder="76.0" step="0.1">
+                    </div>
+                </div>
+                <button id="check-weekly-btn" class="btn secondary-btn">Анализировать прогресс</button>
+                <div id="weekly-status" class="status-msg hidden"></div>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
